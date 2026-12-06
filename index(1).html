@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Eddie Phone Services UG — Live Inventory & Marketplace</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 1120px; margin: 0 auto; }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+    .brand p { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: inline-block; }
+    .sync-dot.live { background: var(--primary); box-shadow: 0 0 8px var(--primary); }
+    .sync-dot.offline { background: var(--danger); }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button {
+      border: none; border-radius: 10px; padding: 9px 13px; font-size: 0.82rem;
+      font-weight: 600; cursor: pointer; transition: 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-warn { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+    .banner {
+      background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(56,189,248,0.1));
+      border: 1px solid rgba(245,158,11,0.35);
+      border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .banner span { font-size: 0.82rem; color: #fde68a; line-height: 1.4; }
+
+    .controls {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 10px; margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .controls { grid-template-columns: 1fr; } }
+    input, select, textarea {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 0.88rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .tab {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 14px; border-radius: 999px; white-space: nowrap; font-size: 0.8rem;
+    }
+    .tab.active { background: var(--accent); color: #082f49; border-color: var(--accent); font-weight: 700; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px;
+    }
+    .stat-card .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-card .val { font-size: 1.2rem; font-weight: 800; margin-top: 4px; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card-img-wrap {
+      position: relative; width: 100%; height: 185px; background: #0f172a;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .placeholder-img { color: var(--muted); font-size: 0.8rem; text-align: center; padding: 12px; }
+    .badge-shop {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(15, 23, 42, 0.86); border: 1px solid var(--border);
+      color: #e2e8f0; font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+    }
+    .badge-stock {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(16, 185, 129, 0.9); color: #022c22;
+      font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 999px;
+    }
+    .badge-stock.low { background: rgba(245, 158, 11, 0.92); color: #451a03; }
+    .badge-stock.out { background: rgba(239, 68, 68, 0.92); color: #fff; }
+
+    .card-body { padding: 13px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .card-cat { font-size: 0.7rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .card-title { font-size: 1rem; font-weight: 700; line-height: 1.3; }
+    .card-price { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+    .card-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.4; flex: 1; }
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 480px; max-height: 92vh;
+      overflow-y: auto; padding: 18px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h2 { font-size: 1.05rem; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .preview-box {
+      margin-top: 8px; border: 1px dashed var(--border); border-radius: 10px;
+      padding: 8px; text-align: center; background: var(--bg);
+    }
+    .preview-box img { max-height: 150px; border-radius: 8px; max-width: 100%; }
+    .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    .empty-state { text-align: center; padding: 48px 16px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>Eddie Phone Services UG</h1>
+        <p><span id="syncDot" class="sync-dot"></span><span id="syncLabel">Connecting to Firebase...</span></p>
+      </div>
+      <div class="header-actions">
+        <span id="roleBadge" style="font-size:0.75rem;color:var(--accent);font-weight:700;">Customer View</span>
+        <button id="btnAddProduct" class="btn-primary" style="display:none;" onclick="openProductModal()">+ Add Item</button>
+        <button id="btnFirebaseCfg" class="btn-secondary btn-sm" onclick="openConfigModal()">Cloud Setup</button>
+        <button id="btnAuth" class="btn-secondary btn-sm" onclick="openAuthModal()">Staff / Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="configBanner" class="banner" style="display:none;">
+      <span><strong>Firebase Web Key Needed:</strong> Database URL (<code>eddie-tech-default-rtdb.europe-west1.firebasedatabase.app</code>) is pre-linked. Tap <strong>Cloud Setup</strong> to paste your <code>apiKey</code> &amp; <code>appId</code> for live multi-device sync.</span>
+      <button class="btn-warn btn-sm" onclick="openConfigModal()">Paste Firebase Config</button>
+    </div>
+
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="Search phones, screens, chargers, models..." oninput="renderProducts()" />
+      <select id="shopFilter" onchange="renderProducts()">
+        <option value="ALL">All Shops (Shop 1 &amp; 2)</option>
+        <option value="Shop 1">Shop 1 Only</option>
+        <option value="Shop 2">Shop 2 Only</option>
+        <option value="Both">Available at Both</option>
+      </select>
+      <select id="sortFilter" onchange="renderProducts()">
+        <option value="newest">Newest First</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="stock-low">Low Stock First</option>
+      </select>
+    </div>
+
+    <div id="categoryTabs" class="tabs"></div>
+
+    <div id="statsRow" class="stats" style="display:none;">
+      <div class="stat-card"><div class="label">Total Listings</div><div class="val" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="label">Units In Stock</div><div class="val" id="statUnits">0</div></div>
+      <div class="stat-card"><div class="label">Low Stock (&le;2)</div><div class="val" id="statLow" style="color:var(--warn);">0</div></div>
+      <div class="stat-card"><div class="label">Out of Stock</div><div class="val" id="statOut" style="color:var(--danger);">0</div></div>
+    </div>
+
+    <div id="productGrid" class="grid"></div>
+    <div id="emptyState" class="empty-state" style="display:none;">No matching items found.</div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Staff &amp; Admin Access</h2>
+        <button class="btn-secondary btn-sm" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div id="loggedOutView">
+        <div class="form-group">
+          <label>Select Role</label>
+          <select id="roleSelect">
+            <option value="staff">Staff (Mark Sold / View Stock)</option>
+            <option value="admin">Admin (Add / Edit / Delete / Pricing)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Passcode</label>
+          <input type="password" id="passcodeInput" placeholder="Enter passcode (default: staff123 or admin)" />
+          <div class="hint">Default passcodes: <strong>staff123</strong> (Staff) | <strong>admin</strong> (Admin)</div>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="loginRole()">Unlock Mode</button>
+      </div>
+      <div id="loggedInView" style="display:none;">
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">Currently signed in as <strong id="currentRoleText" style="color:#fff;"></strong>.</p>
+        <div id="adminPassChangeBox" style="display:none;margin-bottom:12px;padding-top:10px;border-top:1px solid var(--border);">
+          <div class="form-group">
+            <label>New Admin Passcode</label>
+            <input type="password" id="newAdminPass" placeholder="Leave blank to keep current" />
+          </div>
+          <div class="form-group">
+            <label>New Staff Passcode</label>
+            <input type="password" id="newStaffPass" placeholder="Leave blank to keep current" />
+          </div>
+          <button class="btn-secondary btn-sm" onclick="savePasscodes()">Update Passcodes</button>
+        </div>
+        <button class="btn-danger" style="width:100%;" onclick="logoutRole()">Switch Back to Customer View</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="productModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="productModalTitle">Add Inventory Item</h2>
+        <button class="btn-secondary btn-sm" onclick="closeModal('productModal')">✕</button>
+      </div>
+      <input type="hidden" id="editProductId" />
+      <div class="form-group">
+        <label>Item / Phone Name *</label>
+        <input type="text" id="prodName" placeholder="e.g., iPhone 13 Pro 256GB / Oraimo Fast Charger" />
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Category *</label>
+          <input type="text" id="prodCategory" list="catSuggestions" placeholder="Smartphones" />
+          <datalist id="catSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label>Shop Location *</label>
+          <select id="prodShop">
+            <option value="Both">Both (Shop 1 &amp; 2)</option>
+            <option value="Shop 1">Shop 1</option>
+            <option value="Shop 2">Shop 2</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Price (UGX) *</label>
+          <input type="number" id="prodPrice" placeholder="e.g., 1450000" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Stock Quantity *</label>
+          <input type="number" id="prodStock" placeholder="e.g., 5" min="0" value="1" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Condition / Specs / Notes</label>
+        <textarea id="prodDesc" rows="2" placeholder="Clean UK used, 92% battery health, warranty included..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Photo (Camera or Gallery — Auto-Compressed)</label>
+        <input type="file" id="prodImageFile" accept="image/*" capture="environment" onchange="handleImageUpload(event)" />
+        <div class="hint">Memory-safe compression (max 720px JPEG) prevents low-memory crashes &amp; keeps cloud sync fast.</div>
+        <div id="imagePreviewBox" class="preview-box" style="display:none;">
+          <img id="imagePreview" alt="Preview" />
+          <div style="margin-top:6px;">
+            <button type="button" class="btn-danger btn-sm" onclick="clearImage()">Remove Photo</button>
+          </div>
+        </div>
+      </div>
+      <button id="btnSaveProduct" class="btn-primary" style="width:100%;" onclick="saveProduct()">Save &amp; Sync Item</button>
+    </div>
+  </div>
+
+  <!-- Firebase Config Modal -->
+  <div id="configModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Firebase Live Cloud Sync</h2>
+        <button class="btn-secondary btn-sm" onclick="closeModal('configModal')">✕</button>
+      </div>
+      <p style="font-size:0.8rem;color:var(--muted);line-height:1.45;margin-bottom:10px;">
+        Paste your <code>firebaseConfig</code> snippet from <strong>Firebase Console &rarr; Project Settings &rarr; General &rarr; Your apps</strong>. Your Realtime Database URL is already set to:<br/>
+        <code style="color:var(--accent);font-size:0.74rem;">https://eddie-tech-default-rtdb.europe-west1.firebasedatabase.app</code>
+      </p>
+      <div class="form-group">
+        <label>Paste firebaseConfig snippet or JSON</label>
+        <textarea id="firebaseRawInput" rows="7" placeholder='const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "eddie-tech.firebaseapp.com",
+  databaseURL: "https://eddie-tech-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "eddie-tech",
+  storageBucket: "eddie-tech.firebasestorage.app",
+  messagingSenderId: "...",
+  appId: "1:..."
+};'></textarea>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" style="flex:1;" onclick="saveFirebaseConfig()">Save &amp; Connect Live</button>
+        <button class="btn-danger btn-sm" onclick="resetFirebaseConfig()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDKs (works directly in single-file HTML without bundlers) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <script>
+    const DEFAULT_DB_URL = "https://eddie-tech-default-rtdb.europe-west1.firebasedatabase.app";
+    const STORAGE_KEYS = {
+      products: "eddie_ug_products_v2",
+      role: "eddie_ug_role_v2",
+      passcodes: "eddie_ug_passcodes_v2",
+      fbConfig: "eddie_ug_firebase_cfg_v2"
+    };
+
+    const DEFAULT_CATEGORIES = ["All", "Smartphones", "iPhones", "Samsung", "Accessories", "Chargers & Cables", "Screens & Parts", "Audio"];
+    const SAMPLE_PRODUCTS = [
+      {
+        id: "sample-1",
+        name: "iPhone 13 128GB (Clean UK Used)",
+        category: "iPhones",
+        shop: "Both",
+        price: 1650000,
+        stock: 4,
+        desc: "Factory unlocked, Face ID working, 89%+ battery health, free screen protector.",
+        image: "",
+        updatedAt: Date.now()
+      },
+      {
+        id: "sample-2",
+        name: "Samsung Galaxy A54 5G 256GB",
+        category: "Samsung",
+        shop: "Shop 1",
+        price: 1180000,
+        stock: 3,
+        desc: "Dual SIM, 8GB RAM, super AMOLED display, warranty included.",
+        image: "",
+        updatedAt: Date.now() - 10000
+      },
+      {
+        id: "sample-3",
+        name: "Oraimo 33W Super Fast Charger Kit",
+        category: "Chargers & Cables",
+        shop: "Both",
+        price: 45000,
+        stock: 15,
+        desc: "Original Type-C fast charging adapter + heavy-duty braided cable.",
+        image: "",
+        updatedAt: Date.now() - 20000
+      }
+    ];
+
+    let products = [];
+    let selectedCategory = "All";
+    let currentRole = localStorage.getItem(STORAGE_KEYS.role) || "customer";
+    let currentImageData = "";
+    let db = null;
+    let isCloudConnected = false;
+
+    function getPasscodes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.passcodes)) || { admin: "admin", staff: "staff123" };
+      } catch {
+        return { admin: "admin", staff: "staff123" };
+      }
+    }
+
+    function getSavedFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.fbConfig);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncLabel");
+      dot.className = "sync-dot" + (state === "live" ? " live" : state === "offline" ? " offline" : "");
+      label.textContent = text;
+    }
+
+    function initFirebase() {
+      const cfg = getSavedFirebaseConfig();
+      if (!cfg || !cfg.apiKey) {
+        document.getElementById("configBanner").style.display = "flex";
+        setSyncStatus("offline", "Local Mode (Tap Cloud Setup for Multi-Device Sync)");
+        loadLocalFallback();
+        return;
+      }
+
+      document.getElementById("configBanner").style.display = "none";
+      cfg.databaseURL = cfg.databaseURL || DEFAULT_DB_URL;
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        db = firebase.database();
+
+        db.ref(".info/connected").on("value", (snap) => {
+          if (snap.val() === true) {
+            isCloudConnected = true;
+            setSyncStatus("live", "Live Cloud Sync Active (Shop 1 & Shop 2)");
+          } else {
+            isCloudConnected = false;
+            setSyncStatus("offline", "Reconnecting to Firebase...");
+          }
+        });
+
+        db.ref("products").on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val && typeof val === "object") {
+            products = Object.values(val);
+            localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+          } else {
+            products = [];
+          }
+          renderCategories();
+          renderProducts();
+        }, (err) => {
+          console.error("Firebase read error:", err);
+          setSyncStatus("offline", "Database Rule/Read Error — Check Rules");
+          loadLocalFallback();
+        });
+      } catch (e) {
+        console.error("Firebase init failed:", e);
+        setSyncStatus("offline", "Invalid Firebase Config — Check Cloud Setup");
+        loadLocalFallback();
+      }
+    }
+
+    function loadLocalFallback() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.products));
+        products = Array.isArray(cached) && cached.length ? cached : [...SAMPLE_PRODUCTS];
+      } catch {
+        products = [...SAMPLE_PRODUCTS];
+      }
+      renderCategories();
+      renderProducts();
+    }
+
+    function formatUGX(num) {
+      return "UGX " + Number(num || 0).toLocaleString("en-UG");
+    }
+
+    function renderCategories() {
+      const dynamicCats = new Set(DEFAULT_CATEGORIES);
+      products.forEach(p => { if (p.category) dynamicCats.add(p.category.trim()); });
+      const tabsEl = document.getElementById("categoryTabs");
+      const datalistEl = document.getElementById("catSuggestions");
+      tabsEl.innerHTML = "";
+      datalistEl.innerHTML = "";
+
+      dynamicCats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (selectedCategory === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => { selectedCategory = cat; renderCategories(); renderProducts(); };
+        tabsEl.appendChild(btn);
+
+        if (cat !== "All") {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          datalistEl.appendChild(opt);
+        }
+      });
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const shop = document.getElementById("shopFilter").value;
+      const sort = document.getElementById("sortFilter").value;
+
+      let filtered = products.filter(p => {
+        const matchCat = selectedCategory === "All" || (p.category || "").toLowerCase() === selectedCategory.toLowerCase();
+        const matchShop = shop === "ALL" || p.shop === shop || (shop !== "Both" && p.shop === "Both");
+        const matchQ = !q || [p.name, p.category, p.desc, p.shop].some(v => (v || "").toLowerCase().includes(q));
+        return matchCat && matchShop && matchQ;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === "price-asc") return (a.price || 0) - (b.price || 0);
+        if (sort === "price-desc") return (b.price || 0) - (a.price || 0);
+        if (sort === "stock-low") return (a.stock || 0) - (b.stock || 0);
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      updateStats();
+
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+      grid.innerHTML = "";
+
+      if (!filtered.length) {
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+
+      filtered.forEach(p => {
+        const stock = Number(p.stock || 0);
+        const stockClass = stock === 0 ? "out" : stock <= 2 ? "low" : "";
+        const stockText = stock === 0 ? "Out of Stock" : `${stock} in stock`;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            ${p.image ? `<img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy" />` : `<div class="placeholder-img">📱 No Photo</div>`}
+            <span class="badge-shop">${escapeHtml(p.shop || "Both")}</span>
+            <span class="badge-stock ${stockClass}">${stockText}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-cat">${escapeHtml(p.category || "General")}</div>
+            <div class="card-title">${escapeHtml(p.name)}</div>
+            <div class="card-price">${formatUGX(p.price)}</div>
+            <div class="card-desc">${escapeHtml(p.desc || "")}</div>
+            <div class="card-actions">
+              ${(currentRole === "staff" || currentRole === "admin") ? `
+                <button class="btn-warn btn-sm" ${stock <= 0 ? "disabled" : ""} onclick="adjustStock('${p.id}', -1)">- Sold</button>
+                <button class="btn-secondary btn-sm" onclick="adjustStock('${p.id}', 1)">+1 Stock</button>
+              ` : `
+                <a href="https://wa.me/?text=${encodeURIComponent(`Hello Eddie Phone Services UG, is ${p.name} (${formatUGX(p.price)}) available?`)}" target="_blank" style="text-decoration:none;flex:1;">
+                  <button class="btn-primary btn-sm" style="width:100%;">Inquire on WhatsApp</button>
+                </a>
+              `}
+              ${currentRole === "admin" ? `
+                <button class="btn-secondary btn-sm" onclick="openProductModal('${p.id}')">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function updateStats() {
+      const statsRow = document.getElementById("statsRow");
+      if (currentRole === "customer") {
+        statsRow.style.display = "none";
+        return;
+      }
+      statsRow.style.display = "grid";
+      document.getElementById("statTotal").textContent = products.length;
+      document.getElementById("statUnits").textContent = products.reduce((s, p) => s + Number(p.stock || 0), 0);
+      document.getElementById("statLow").textContent = products.filter(p => Number(p.stock || 0) > 0 && Number(p.stock || 0) <= 2).length;
+      document.getElementById("statOut").textContent = products.filter(p => Number(p.stock || 0) === 0).length;
+    }
+
+    // Memory-safe image compression using createObjectURL + canvas downscaling
+    function handleImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const btn = document.getElementById("btnSaveProduct");
+      btn.disabled = true;
+      btn.textContent = "Compressing photo...";
+
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const MAX_DIM = 720;
+          let width = img.width;
+          let height = img.height;
+          if (width > height && width > MAX_DIM) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else if (height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          currentImageData = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("imagePreview").src = currentImageData;
+          document.getElementById("imagePreviewBox").style.display = "block";
+        } catch (err) {
+          alert("Could not process image on this device. Try a smaller photo.");
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+          btn.disabled = false;
+          btn.textContent = "Save & Sync Item";
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        btn.disabled = false;
+        btn.textContent = "Save & Sync Item";
+      };
+      img.src = objectUrl;
+    }
+
+    function clearImage() {
+      currentImageData = "";
+      document.getElementById("prodImageFile").value = "";
+      document.getElementById("imagePreviewBox").style.display = "none";
+    }
+
+    function openProductModal(id = "") {
+      if (currentRole !== "admin") return;
+      document.getElementById("editProductId").value = id;
+      document.getElementById("prodImageFile").value = "";
+
+      if (id) {
+        const item = products.find(p => p.id === id);
+        if (!item) return;
+        document.getElementById("productModalTitle").textContent = "Edit Inventory Item";
+        document.getElementById("prodName").value = item.name || "";
+        document.getElementById("prodCategory").value = item.category || "";
+        document.getElementById("prodShop").value = item.shop || "Both";
+        document.getElementById("prodPrice").value = item.price || 0;
+        document.getElementById("prodStock").value = item.stock ?? 0;
+        document.getElementById("prodDesc").value = item.desc || "";
+        currentImageData = item.image || "";
+      } else {
+        document.getElementById("productModalTitle").textContent = "Add Inventory Item";
+        document.getElementById("prodName").value = "";
+        document.getElementById("prodCategory").value = "Smartphones";
+        document.getElementById("prodShop").value = "Both";
+        document.getElementById("prodPrice").value = "";
+        document.getElementById("prodStock").value = 1;
+        document.getElementById("prodDesc").value = "";
+        currentImageData = "";
+      }
+
+      if (currentImageData) {
+        document.getElementById("imagePreview").src = currentImageData;
+        document.getElementById("imagePreviewBox").style.display = "block";
+      } else {
+        document.getElementById("imagePreviewBox").style.display = "none";
+      }
+      openModal("productModal");
+    }
+
+    async function saveProduct() {
+      const name = document.getElementById("prodName").value.trim();
+      const category = document.getElementById("prodCategory").value.trim() || "General";
+      const shop = document.getElementById("prodShop").value;
+      const price = Number(document.getElementById("prodPrice").value);
+      const stock = Number(document.getElementById("prodStock").value);
+      const desc = document.getElementById("prodDesc").value.trim();
+
+      if (!name || isNaN(price) || price < 0 || isNaN(stock) || stock < 0) {
+        alert("Please fill in item name, valid price, and stock quantity.");
+        return;
+      }
+
+      const existingId = document.getElementById("editProductId").value;
+      const id = existingId || ("item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6));
+      const record = { id, name, category, shop, price, stock, desc, image: currentImageData, updatedAt: Date.now() };
+
+      if (db) {
+        await db.ref("products/" + id).set(record);
+      } else {
+        const idx = products.findIndex(p => p.id === id);
+        if (idx >= 0) products[idx] = record; else products.unshift(record);
+        localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+        renderCategories();
+        renderProducts();
+      }
+      closeModal("productModal");
+    }
+
+    async function adjustStock(id, delta) {
+      const item = products.find(p => p.id === id);
+      if (!item) return;
+      const nextStock = Math.max(0, Number(item.stock || 0) + delta);
+      if (db) {
+        await db.ref("products/" + id).update({ stock: nextStock, updatedAt: Date.now() });
+      } else {
+        item.stock = nextStock;
+        item.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+        renderProducts();
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (currentRole !== "admin") return;
+      if (!confirm("Delete this item from both shops?")) return;
+      if (db) {
+        await db.ref("products/" + id).remove();
+      } else {
+        products = products.filter(p => p.id !== id);
+        localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+        renderCategories();
+        renderProducts();
+      }
+    }
+
+    function applyRoleUI() {
+      const badge = document.getElementById("roleBadge");
+      const addBtn = document.getElementById("btnAddProduct");
+      const authBtn = document.getElementById("btnAuth");
+
+      if (currentRole === "admin") {
+        badge.textContent = "Admin Mode";
+        addBtn.style.display = "inline-block";
+        authBtn.textContent = "Admin ✓";
+      } else if (currentRole === "staff") {
+        badge.textContent = "Staff Mode";
+        addBtn.style.display = "none";
+        authBtn.textContent = "Staff ✓";
+      } else {
+        badge.textContent = "Customer View";
+        addBtn.style.display = "none";
+        authBtn.textContent = "Staff / Admin";
+      }
+      renderProducts();
+    }
+
+    function openAuthModal() {
+      const loggedIn = currentRole !== "customer";
+      document.getElementById("loggedOutView").style.display = loggedIn ? "none" : "block";
+      document.getElementById("loggedInView").style.display = loggedIn ? "block" : "none";
+      document.getElementById("adminPassChangeBox").style.display = currentRole === "admin" ? "block" : "none";
+      document.getElementById("currentRoleText").textContent = currentRole.toUpperCase();
+      document.getElementById("passcodeInput").value = "";
+      openModal("authModal");
+    }
+
+    function loginRole() {
+      const role = document.getElementById("roleSelect").value;
+      const pass = document.getElementById("passcodeInput").value;
+      const codes = getPasscodes();
+      if (pass === codes[role]) {
+        currentRole = role;
+        localStorage.setItem(STORAGE_KEYS.role, role);
+        closeModal("authModal");
+        applyRoleUI();
+      } else {
+        alert("Incorrect passcode.");
+      }
+    }
+
+    function logoutRole() {
+      currentRole = "customer";
+      localStorage.setItem(STORAGE_KEYS.role, "customer");
+      closeModal("authModal");
+      applyRoleUI();
+    }
+
+    function savePasscodes() {
+      const codes = getPasscodes();
+      const na = document.getElementById("newAdminPass").value.trim();
+      const ns = document.getElementById("newStaffPass").value.trim();
+      if (na) codes.admin = na;
+      if (ns) codes.staff = ns;
+      localStorage.setItem(STORAGE_KEYS.passcodes, JSON.stringify(codes));
+      document.getElementById("newAdminPass").value = "";
+      document.getElementById("newStaffPass").value = "";
+      alert("Passcodes updated on this device.");
+    }
+
+    function openConfigModal() {
+      const existing = getSavedFirebaseConfig();
+      if (existing) {
+        document.getElementById("firebaseRawInput").value = JSON.stringify(existing, null, 2);
+      }
+      openModal("configModal");
+    }
+
+    function parseFirebaseSnippet(raw) {
+      const keys = ["apiKey", "authDomain", "databaseURL", "projectId", "storageBucket", "messagingSenderId", "appId"];
+      const extracted = {};
+      keys.forEach(k => {
+        const regex = new RegExp(`["']?${k}["']?\s*:\s*["']([^"']+)["']`);
+        const m = raw.match(regex);
+        if (m && m[1]) extracted[k] = m[1].trim();
+      });
+      if (!extracted.databaseURL) extracted.databaseURL = DEFAULT_DB_URL;
+      return extracted;
+    }
+
+    function saveFirebaseConfig() {
+      const raw = document.getElementById("firebaseRawInput").value.trim();
+      const cfg = parseFirebaseSnippet(raw);
+      if (!cfg.apiKey) {
+        alert("Could not find apiKey in what you pasted. Please paste the full firebaseConfig block from Firebase Project Settings.");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.fbConfig, JSON.stringify(cfg));
+      closeModal("configModal");
+      location.reload();
+    }
+
+    function resetFirebaseConfig() {
+      localStorage.removeItem(STORAGE_KEYS.fbConfig);
+      location.reload();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    initFirebase();
+    applyRoleUI();
+  </script>
+</body>
+</html>
